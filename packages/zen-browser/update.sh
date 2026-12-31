@@ -8,6 +8,14 @@ upstream="zen-browser/desktop"
 repo="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 system="x86_64-linux"
 asset_name="zen.linux-x86_64.tar.xz"
+scratch=""
+
+cleanup() {
+  if [[ -n "${scratch}" && -d "${scratch}" ]]; then
+    rm -rf "${scratch}"
+  fi
+}
+trap cleanup EXIT
 
 output() {
   local key="$1" value="$2"
@@ -55,7 +63,7 @@ prepare() {
   local only_check="$1"
   local tags beta_tag beta_version beta_sha beta twilight twilight_version
   local beta_asset twilight_asset beta_changed=false twilight_changed=false
-  local candidate stamp release_tag scratch data updated
+  local candidate stamp release_tag data updated
 
   tags="$(gh api "repos/${upstream}/tags")"
   beta_tag="$(jq -ec 'first(.[] | select(.name | test("^([0-9]+[.])+[0-9]+b$")))' <<<"${tags}")"
@@ -99,7 +107,6 @@ prepare() {
   release_tag="zen-twilight-${twilight_version}-${stamp}-${release_tag:0:12}"
 
   scratch="$(mktemp -d)"
-  trap 'rm -rf "${scratch}"' EXIT
 
   if [[ "${beta_changed}" == "true" ]]; then
     local beta_url="https://github.com/${upstream}/releases/download/${beta_version}/${asset_name}"
@@ -154,9 +161,7 @@ publish_mirror() {
     return
   fi
 
-  local scratch
   scratch="$(mktemp -d)"
-  trap 'rm -rf "${scratch}"' EXIT
 
   download_asset "${asset}" "${scratch}/${asset_name}"
 
