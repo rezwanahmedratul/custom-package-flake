@@ -41,6 +41,16 @@ nix profile install github:rezwanahmedratul/custom-package-flake#opencode
 | `opencode` | Terminal AI coding agent |
 | `teledrive` | Unlimited cloud storage powered by Telegram |
 
+### Antigravity
+
+| Package | Description |
+| --- | --- |
+| `google-antigravity` | Antigravity 2.0 (FHS) |
+| `google-antigravity-no-fhs` | Antigravity 2.0 (no FHS) |
+| `google-antigravity-ide` | Antigravity IDE (FHS) |
+| `google-antigravity-ide-no-fhs` | Antigravity IDE (no FHS) |
+| `google-antigravity-cli` | Antigravity CLI (`agy`) |
+
 ### T3 Code
 
 | Package | Description |
