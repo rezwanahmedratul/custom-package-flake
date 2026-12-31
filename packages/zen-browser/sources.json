@@ -1,0 +1,77 @@
+{
+  "variants": {
+    "beta": {
+      "x86_64-linux": {
+        "firefoxVersion": "162.0.2",
+        "sha1": "05e2b84a651c98e16c7e5d574d32bd69c0efd009",
+        "sha256": "sha256-tDhLfT8LObrOvPVPXusO232zKtCsrh+v4KDhrOwgCk8=",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.28b/zen.linux-x86_64.tar.xz",
+        "version": "1.28b"
+      }
+    },
+    "twilight": {
+      "x86_64-linux": {
+        "version": "1.29t",
+        "url": "https://github.com/zen-browser/desktop/releases/download/twilight-1/zen.linux-x86_64.tar.xz",
+        "sha256": "sha256-3XYHpGA17wJ7IJcmts0ZaRCNYwdWm3x2oFrGjnmQ14s=",
+        "firefoxVersion": "162.0.2"
+      }
+    },
+    "twilight-official": {
+      "x86_64-linux": {
+        "version": "1.29t",
+        "url": "https://github.com/zen-browser/desktop/releases/download/twilight-1/zen.linux-x86_64.tar.xz",
+        "sha256": "sha256-3XYHpGA17wJ7IJcmts0ZaRCNYwdWm3x2oFrGjnmQ14s=",
+        "firefoxVersion": "162.0.2"
+      }
+    }
+  },
+  "addons": {
+    "sine": {
+      "manager": {
+        "rev": "fb0bd4ca6af888f10648e126947f7d1f82228433",
+        "hash": "sha256-nSh/p3pfqW1buAioBnCcgIkMjOvzkG8KEgbJAB/IdaM=",
+        "owner": "CosmoCreeper",
+        "repo": "Sine"
+      },
+      "bootloader": {
+        "rev": "d3914368981fe71d0829f03dbc7990338d9f5a6d",
+        "hash": "sha256-XHbbRYWyZ9clIsllEq3fs4vUiGjHdku3yLVkX6Xt5Hg=",
+        "owner": "sineorg",
+        "repo": "bootloader"
+      }
+    },
+    "catppuccin": {
+      "rev": "c855685442c6040c4dda9c8d3ddc7b708de1cbaa",
+      "hash": "sha256-5A57Lyctq497SSph7B+ucuEyF1gGVTsuI3zuBItGfg4=",
+      "owner": "catppuccin",
+      "repo": "zen-browser"
+    },
+    "betterfox": {
+      "rev": "067172a4b0dc90e78e5b8b94d9abfe6430c6a7be",
+      "hash": "sha256-mIP/WcXUcGrJsWCJzR4zqPOmt0BbbpTZVaN/MbIwBbw=",
+      "owner": "yokoffing",
+      "repo": "Betterfox"
+    },
+    "arkenfox": {
+      "rev": "06914fb7d2d4904f078995005b65745ec9861bfc",
+      "hash": "sha256-5K32F1jWZ3Q29h3ahklmcqS0vudAT9HhuK7DdMUk52g=",
+      "owner": "Arkenfox",
+      "repo": "user.js"
+    }
+  },
+  "metadata_for": {
+    "twilight": {
+      "assets": {}
+    },
+    "beta": {
+      "assets": {
+        "x86_64-linux": {
+          "id": 930903137,
+          "updated_at": "2026-12-23T22:45:48Z",
+          "digest": "sha256:40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4"
+        }
+      }
+    }
+  }
+}

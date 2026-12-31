@@ -1,0 +1,96 @@
+name: Update T3 Code
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to update"
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - stable
+          - nightly
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-t3code
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update T3 Code sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+
+      - name: Test release selection
+        run: python3 -B -m unittest discover -s packages/t3code/tests
+
+      - name: Check upstream releases
+        id: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          CHANNEL: ${{ inputs.channel || 'all' }}
+          SOURCES_FILE: packages/t3code/sources.json
+        run: |
+          set -euo pipefail
+          bash packages/t3code/update.sh > packages/t3code/sources.json.new
+
+          changed=false
+          changes=()
+          for channel in stable nightly; do
+            new_ver="$(jq -r --arg c "${channel}" '.[$c].version' packages/t3code/sources.json.new)"
+            if [[ -z "${new_ver}" || "${new_ver}" == "null" ]]; then
+              echo "Failed to read ${channel} version from generated sources.json." >&2
+              exit 1
+            fi
+            old_obj="$(jq -c --arg c "${channel}" '.[$c]' packages/t3code/sources.json)"
+            new_obj="$(jq -c --arg c "${channel}" '.[$c]' packages/t3code/sources.json.new)"
+            if [[ "${old_obj}" != "${new_obj}" ]]; then
+              changed=true
+              changes+=("${channel} to ${new_ver}")
+            fi
+          done
+
+          if [[ "${changed}" == "true" ]]; then
+            mv packages/t3code/sources.json.new packages/t3code/sources.json
+            msg="feat(t3code): update $(IFS=', '; echo "${changes[*]}")"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "commit_message=${msg}" >> "$GITHUB_OUTPUT"
+          else
+            rm -f packages/t3code/sources.json.new
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "T3 Code is already up to date."
+          fi
+
+      - name: Create Update PR
+        id: create_pr
+        if: steps.latest.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GH_PAT }}
+          labels: automated, t3code
+          delete-branch: true
+          commit-message: "${{ steps.latest.outputs.commit_message }}"
+          title: "${{ steps.latest.outputs.commit_message }}"
+          body: |
+            Automated update for T3 Code: `${{ steps.latest.outputs.commit_message }}`.
+          branch: update-t3code
+          base: main
+
+      - name: Enable Auto-Merge
+        if: steps.latest.outputs.changed == 'true' && steps.create_pr.outputs.pull-request-operation == 'created'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          gh pr merge --auto --squash "${{ steps.create_pr.outputs.pull-request-number }}"

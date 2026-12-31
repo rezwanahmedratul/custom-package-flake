@@ -1,0 +1,116 @@
+name: Update Zen Browser
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-zen-browser
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare Zen Browser candidate
+    runs-on: ubuntu-latest
+    outputs:
+      sources: ${{ steps.candidate.outputs.sources }}
+      mirror_tag: ${{ steps.candidate.outputs.mirror_tag }}
+      mirror_asset: ${{ steps.candidate.outputs.mirror_asset }}
+      twilight_changed: ${{ steps.candidate.outputs.twilight_changed }}
+      commit_message: ${{ steps.candidate.outputs.commit_message }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Check for new releases
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: ./packages/zen-browser/update.sh --only-check
+
+      - uses: cachix/install-nix-action@v30
+        if: steps.check.outputs.should_update == 'true'
+
+      - name: Pin candidate assets
+        id: candidate
+        if: steps.check.outputs.should_update == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: ./packages/zen-browser/update.sh --prepare
+
+  verify:
+    name: Verify Zen Browser build
+    needs: prepare
+    if: needs.prepare.outputs.commit_message != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Stage candidate sources
+        env:
+          CANDIDATE_SOURCES: ${{ needs.prepare.outputs.sources }}
+        run: |
+          # Verify against upstream URL with the fixed-output hash before publishing the mirror.
+          jq '
+            .variants.twilight["x86_64-linux"].url = .variants["twilight-official"]["x86_64-linux"].url
+          ' <<<"${CANDIDATE_SOURCES}" > packages/zen-browser/sources.json
+
+      - uses: cachix/install-nix-action@v30
+
+      - name: Build Zen Browser packages
+        run: |
+          nix build --no-link -L .#zen-browser .#zen-twilight
+
+  publish:
+    name: Publish mirror and open Update PR
+    needs: [prepare, verify]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+
+      - name: Publish Twilight mirror release
+        if: needs.prepare.outputs.twilight_changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          CANDIDATE_MIRROR_TAG: ${{ needs.prepare.outputs.mirror_tag }}
+          CANDIDATE_MIRROR_ASSET: ${{ needs.prepare.outputs.mirror_asset }}
+        run: ./packages/zen-browser/update.sh --publish-mirror
+
+      - name: Write updated sources.json
+        env:
+          CANDIDATE_SOURCES: ${{ needs.prepare.outputs.sources }}
+        run: jq . <<<"${CANDIDATE_SOURCES}" > packages/zen-browser/sources.json
+
+      - name: Create Update PR
+        id: create_pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GH_PAT }}
+          labels: automated, zen-browser
+          delete-branch: true
+          commit-message: "${{ needs.prepare.outputs.commit_message }}"
+          title: "${{ needs.prepare.outputs.commit_message }}"
+          body: |
+            Automated update for Zen Browser (`beta` / `twilight`).
+
+            If Twilight changed, the verified `x86_64-linux` tarball has already been mirrored to this repository's GitHub Releases under `${{ needs.prepare.outputs.mirror_tag }}`.
+          branch: "update-zen-browser-${{ needs.prepare.outputs.mirror_tag }}"
+          base: main
+
+      - name: Enable Auto-Merge
+        if: steps.create_pr.outputs.pull-request-operation == 'created'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          gh pr merge --auto --squash "${{ steps.create_pr.outputs.pull-request-number }}"

@@ -1,0 +1,68 @@
+name: Update Packages
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Update ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - ab-download-manager
+          - altersend
+          - brave-origin
+          - fladder
+          - opencode
+          - teledrive
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v30
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Install Dependencies
+        run: |
+          nix profile install nixpkgs#gh nixpkgs#jq nixpkgs#gnused nixpkgs#curl nixpkgs#nix-prefetch-github
+          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
+
+      - name: Run update script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          chmod +x "packages/${{ matrix.package }}/update.sh"
+          "./packages/${{ matrix.package }}/update.sh"
+
+      - name: Create Update PR
+        id: create_pr
+        if: env.UPDATE_DETECTED == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GH_PAT }}
+          labels: automated, ${{ matrix.package }}
+          delete-branch: true
+          commit-message: "feat(${{ matrix.package }}): update to ${{ env.LATEST_VERSION }}"
+          title: "feat(${{ matrix.package }}): update to ${{ env.LATEST_VERSION }}"
+          body: |
+            Automated update of `${{ matrix.package }}` to `${{ env.LATEST_VERSION }}`.
+          branch: "update-${{ matrix.package }}-${{ env.LATEST_VERSION }}"
+          base: main
+
+      - name: Enable Auto-Merge
+        if: env.UPDATE_DETECTED == 'true' && steps.create_pr.outputs.pull-request-operation == 'created'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          gh pr merge --auto --squash "${{ steps.create_pr.outputs.pull-request-number }}"
