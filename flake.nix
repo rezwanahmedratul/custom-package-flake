@@ -40,10 +40,6 @@
           config.allowUnfree = true;
         };
 
-        antigravityPackages = import ./packages/antigravity {
-          inherit pkgs;
-        };
-
         t3Packages = import ./packages/t3code {
           inherit pkgs system;
           lib = pkgs.lib;
@@ -61,10 +57,8 @@
             altersend = pkgs.callPackage ./packages/altersend/default.nix {};
             brave-origin = pkgs.callPackage ./packages/brave-origin/default.nix {};
             fladder = pkgs.callPackage ./packages/fladder/default.nix {};
-            opencode = pkgs.callPackage ./packages/opencode/default.nix {};
             teledrive = pkgs.callPackage ./packages/teledrive/default.nix {};
           }
-          // antigravityPackages
           // t3Packages
           // zenPackages;
 

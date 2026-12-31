@@ -23,7 +23,7 @@ nix run github:rezwanahmedratul/custom-package-flake#zen-browser
 Or install it into your profile:
 
 ```bash
-nix profile install github:rezwanahmedratul/custom-package-flake#opencode
+nix profile install github:rezwanahmedratul/custom-package-flake#zen-browser
 ```
 
 ---
@@ -38,18 +38,7 @@ nix profile install github:rezwanahmedratul/custom-package-flake#opencode
 | `altersend` | Cross-platform file transfer app |
 | `brave-origin` | Brave Origin browser |
 | `fladder` | Jellyfin media client |
-| `opencode` | Terminal AI coding agent |
 | `teledrive` | Unlimited cloud storage powered by Telegram |
-
-### Antigravity
-
-| Package | Description |
-| --- | --- |
-| `google-antigravity` | Antigravity 2.0 (FHS) |
-| `google-antigravity-no-fhs` | Antigravity 2.0 (no FHS) |
-| `google-antigravity-ide` | Antigravity IDE (FHS) |
-| `google-antigravity-ide-no-fhs` | Antigravity IDE (no FHS) |
-| `google-antigravity-cli` | Antigravity CLI (`agy`) |
 
 ### T3 Code
 
@@ -97,7 +86,6 @@ in
   environment.systemPackages = [
     customPkgs.zen-browser
     customPkgs.t3code
-    customPkgs.opencode
     customPkgs.ab-download-manager
   ];
 }

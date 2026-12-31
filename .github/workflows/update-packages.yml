@@ -21,7 +21,6 @@ jobs:
           - altersend
           - brave-origin
           - fladder
-          - opencode
           - teledrive
     steps:
       - uses: actions/checkout@v4
