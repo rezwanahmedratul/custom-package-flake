@@ -12,7 +12,7 @@
     "twilight": {
       "x86_64-linux": {
         "version": "1.29t",
-        "url": "https://github.com/zen-browser/desktop/releases/download/twilight-1/zen.linux-x86_64.tar.xz",
+        "url": "https://github.com/rezwanahmedratul/custom-package-flake/releases/download/zen-twilight-1.29t-1798589758-8dc76e43ae9d/zen.linux-x86_64.tar.xz",
         "sha256": "sha256-3XYHpGA17wJ7IJcmts0ZaRCNYwdWm3x2oFrGjnmQ14s=",
         "firefoxVersion": "162.0.2"
       }
@@ -62,7 +62,13 @@
   },
   "metadata_for": {
     "twilight": {
-      "assets": {}
+      "assets": {
+        "x86_64-linux": {
+          "id": 968338496,
+          "updated_at": "2026-12-30T00:15:58Z",
+          "digest": "sha256:4fb4747452d2a8ebcf95c5c49a9d94e1b4ffe3d77bfeb22a386dfd85b8f8e62c"
+        }
+      }
     },
     "beta": {
       "assets": {
