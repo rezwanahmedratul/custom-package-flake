@@ -40,6 +40,10 @@
           config.allowUnfree = true;
         };
 
+        antigravityPackages = import ./packages/antigravity {
+          inherit pkgs;
+        };
+
         t3Packages = import ./packages/t3code {
           inherit pkgs system;
           lib = pkgs.lib;
@@ -60,6 +64,7 @@
             opencode = pkgs.callPackage ./packages/opencode/default.nix {};
             teledrive = pkgs.callPackage ./packages/teledrive/default.nix {};
           }
+          // antigravityPackages
           // t3Packages
           // zenPackages;
 

@@ -1,0 +1,54 @@
+name: Update Antigravity
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-antigravity
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update Antigravity versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v30
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Run update script
+        id: update
+        run: ./packages/antigravity/update.sh
+
+      - name: Create Update PR
+        id: create_pr
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GH_PAT }}
+          labels: automated, antigravity
+          delete-branch: true
+          commit-message: "${{ steps.update.outputs.commit_message }}"
+          title: "${{ steps.update.outputs.commit_message }}"
+          body: |
+            Automated update for Antigravity: `${{ steps.update.outputs.commit_message }}`.
+          branch: update-antigravity
+          base: main
+
+      - name: Enable Auto-Merge
+        if: steps.update.outputs.changed == 'true' && steps.create_pr.outputs.pull-request-operation == 'created'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          gh pr merge --auto --squash "${{ steps.create_pr.outputs.pull-request-number }}"
