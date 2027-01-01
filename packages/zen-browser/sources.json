@@ -12,8 +12,8 @@
     "twilight": {
       "x86_64-linux": {
         "version": "1.29t",
-        "url": "https://github.com/rezwanahmedratul/custom-package-flake/releases/download/zen-twilight-1.29t-1798589758-8dc76e43ae9d/zen.linux-x86_64.tar.xz",
-        "sha256": "sha256-3XYHpGA17wJ7IJcmts0ZaRCNYwdWm3x2oFrGjnmQ14s=",
+        "url": "https://github.com/rezwanahmedratul/custom-package-flake/releases/download/zen-twilight-1.29t-1798763020-54229898ad25/zen.linux-x86_64.tar.xz",
+        "sha256": "sha256-2/VpNiN+IdjIfIHk23dlsDNi2qUORibOW3RHXdChUO8=",
         "firefoxVersion": "162.0.2"
       }
     },
@@ -21,7 +21,7 @@
       "x86_64-linux": {
         "version": "1.29t",
         "url": "https://github.com/zen-browser/desktop/releases/download/twilight-1/zen.linux-x86_64.tar.xz",
-        "sha256": "sha256-3XYHpGA17wJ7IJcmts0ZaRCNYwdWm3x2oFrGjnmQ14s=",
+        "sha256": "sha256-2/VpNiN+IdjIfIHk23dlsDNi2qUORibOW3RHXdChUO8=",
         "firefoxVersion": "162.0.2"
       }
     }
@@ -64,9 +64,9 @@
     "twilight": {
       "assets": {
         "x86_64-linux": {
-          "id": 968338496,
-          "updated_at": "2026-12-30T00:15:58Z",
-          "digest": "sha256:4fb4747452d2a8ebcf95c5c49a9d94e1b4ffe3d77bfeb22a386dfd85b8f8e62c"
+          "id": 980940288,
+          "updated_at": "2027-01-01T00:23:40Z",
+          "digest": "sha256:f471ce3c0fd0d6ff230eb63a12ca3a005ef2970c5d90cdd02a7d8dffa76dd758"
         }
       }
     },
